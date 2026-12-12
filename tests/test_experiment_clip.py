@@ -191,3 +191,64 @@ def test_local_first_guesses_run_in_two_passes_and_upload_nothing(tmp_path, caps
     assert guessed == {"red": "receipt", "blu": "photo"}
     assert all(r["confirmed_label"] == "" for r in rows)
     assert "zero-shot" in json.loads((eval_data / "labels" / "shows" / "first_guess.json").read_text())["first_guess_by"]
+
+
+# --- a classifier trained on the confirmed pictures ---------------------------
+
+import clip_trained  # noqa: E402
+
+
+def _two_groups(count=12, seed=3):
+    rng = np.random.RandomState(seed)
+    vectors = rng.normal(size=(count, 6))
+    labels = [i % 2 for i in range(count)]
+    vectors[:, 0] += [2.0 if label else -2.0 for label in labels]
+    return vectors, labels
+
+
+@needs_numpy
+def test_the_trained_scores_tell_the_labels_apart():
+    vectors, labels = _two_groups()
+    weights, _held_out = clip_trained.fit(vectors, labels, 2)
+    scores = np.hstack([vectors, np.ones((len(vectors), 1))]) @ weights
+    assert scores.argmax(axis=1).tolist() == labels
+
+
+@needs_numpy
+def test_an_example_is_scored_as_if_the_classifier_had_never_seen_it():
+    vectors, labels = _two_groups()
+    _weights, held_out = clip_trained.fit(vectors, labels, 2)
+    for left_out in (0, 5, 11):
+        keep = [i for i in range(len(vectors)) if i != left_out]
+        weights, _ = clip_trained.fit(vectors[keep], [labels[i] for i in keep], 2)
+        refitted = np.append(vectors[left_out], 1.0) @ weights
+        assert held_out[left_out] == pytest.approx(refitted)
+
+
+@needs_numpy
+def test_scores_become_shares_and_the_descriptions_get_their_part():
+    shares = clip_trained.to_shares(np.array([[0.9, 0.1, 0.0], [0.2, 0.2, 0.2]]))
+    assert shares.sum(axis=1) == pytest.approx([1.0, 1.0])
+    assert shares[0].argmax() == 0 and shares[1] == pytest.approx([1 / 3] * 3)
+    # The classifier never saw a ticket, so that description share is dropped
+    # and the other two are rescaled before mixing.
+    described = np.array([[0.2, 0.6, 0.2]])
+    mixed = clip_trained.mix(described, ["photo", "ticket", "receipt"],
+                             np.array([[0.9, 0.1]]), ["photo", "receipt"], part=0.5)
+    assert mixed[0] == pytest.approx([0.5 * 0.5 + 0.5 * 0.9, 0.5 * 0.5 + 0.5 * 0.1])
+
+
+def test_the_confidence_is_how_often_answers_that_sure_were_right():
+    answers = [("receipt", 0.9), ("receipt", 0.8), ("receipt", 0.7), ("receipt", 0.6), ("photo", 0.5)]
+    truth = ["receipt", "photo", "receipt", "receipt", "photo"]
+    table = clip_trained.precision_table(answers, truth, [1.0] * 5)
+    # 0.9: 1 of 1. 0.8: 1 of 2, but 0.7 and 0.6 reach 3 of 4, and a surer
+    # answer never reads lower than a less sure one.
+    assert table["receipt"] == ([0.9, 0.8, 0.7, 0.6], [1.0, 0.75, 0.75, 0.75])
+    assert clip_trained.read_precision(table, "receipt", 0.95) == 1.0
+    assert clip_trained.read_precision(table, "receipt", 0.75) == 0.75
+    assert clip_trained.read_precision(table, "receipt", 0.1) == 0.75
+    assert clip_trained.read_precision(table, "ticket", 0.99) == 0.0
+    # A file that counts for less moves the precision less.
+    light = clip_trained.precision_table(answers, truth, [1.0, 0.5, 1.0, 1.0, 1.0])
+    assert light["receipt"][1][3] == pytest.approx(3 / 3.5)
