@@ -55,10 +55,11 @@ FIELD_LABELS = {
                    "paper or on a screen, whether or not it shows a price"),
         ("cart", "A shopping cart or basket: items chosen in a shop's site or app but not yet "
                  "paid for, including a flight or a hotel chosen but not yet booked"),
-        ("document", "A letter, form, flyer, invitation, notice, schedule, map, card or page of a "
-                     "PDF, on paper or on a screen: something that is, or would be, a sheet of "
-                     "paper. A small paper slip kept as a reminder, such as a parking slip or a "
-                     "bag tag, is this too. An ordinary web page or email is not this"),
+        ("document", "A letter, form, schedule, map, card or page of a PDF, on paper or on a "
+                     "screen: something that is, or would be, a sheet of paper. A flyer, "
+                     "invitation or notice is this only when it is on paper. A small paper slip "
+                     "kept as a reminder, such as a parking slip or a bag tag, is this too. An "
+                     "ordinary web page or email is not this"),
         ("drawing", "A drawing, painting or handwriting made by hand, where the artwork fills the"
                     " picture, including a printed worksheet a child has written or coloured on"),
         ("product", "A product picture or a shop page saved from the web, with nothing bought: one "
@@ -79,8 +80,9 @@ FIELD_LABELS = {
                   "picture of a screen is not this: it is labelled by what the screen shows"),
         ("screen-other", "A screen, web page or app page that shows nothing listed here: a form, a"
                          " calendar, a search result, a video frame, an article, a social media "
-                         "post that is a photo or a video, an email that is not a receipt or a "
-                         "booking"),
+                         "post that is a photo or a video, a flyer, invitation or notice that "
+                         "exists only as an image on a screen, an email that is not a receipt or a"
+                         " booking"),
         ("photo", "A real picture of people, pets, places, events or food, however it reached you:"
                   " taken with a camera, saved from the web, or shown on a captured screen with "
                   "nothing else on it. A captured social media post is not this, even when a photo"
