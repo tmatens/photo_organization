@@ -151,6 +151,14 @@ known. The repo's test libraries are synthetic and are no use for this.
      if someone looks there, and skipping that makes recall read higher
      than it is. The tuning half may be reviewed more loosely: all of the
      small categories, and a spot check of `photo`.
+   - **A second look may stand in for the owner's.** Looking at several
+     hundred photos one by one proved too much to ask. For the files the
+     owner did not get to, an assistant looked at each one and the owner
+     settled only the lines between labels, by kind of picture. Those
+     labels are marked as a second look, count in the final-check half,
+     and every result says how many of them it rests on. They are weaker
+     than the owner's own: the same assistant built the candidates, so a
+     shared blind spot would not show.
    - **Record how often the reviewer changed a guess**, per label. It
      shows how far the hosted model can be trusted if the set is ever
      extended, and it is the ceiling to compare the local candidates

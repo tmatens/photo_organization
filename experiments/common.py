@@ -121,8 +121,10 @@ STARTING_CATEGORIES = [
 # made before top-ups existed, which means "evenly".
 SAMPLE_COLUMNS = ["id", "source", "rel_path", "folder", "half", "camera_dated",
                   "date_source", "bytes", "drawn"]
-# reviewed: "yes" when a person looked at the file, "no" when its guess was
-# accepted unseen (tuning half only), empty while it is still unconfirmed.
+# reviewed: "yes" when the owner looked at the file, "second" when someone
+# else looked at it for the owner, who then settled only the lines between
+# labels, "no" when its guess was accepted unseen (tuning half only), empty
+# while it is still unconfirmed.
 LABEL_COLUMNS = ["id", "rel_path", "guessed_label", "confirmed_label", "reviewed"]
 
 

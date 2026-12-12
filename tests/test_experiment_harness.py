@@ -135,6 +135,16 @@ def test_a_guess_accepted_unseen_does_not_count_in_the_final_check_half(tmp_path
     assert len(kept) == 1 and unreviewed == 1
 
 
+def test_a_second_look_counts_in_the_final_check_half_and_is_counted(tmp_path):
+    eval_data = labelled_set(tmp_path, [("photo", "final"), ("photo", "final")])
+    rows = common.read_csv(eval_data / "labels" / "shows" / "labels.csv")
+    rows[0]["reviewed"] = "second"
+    common.write_csv(eval_data / "labels" / "shows" / "labels.csv", common.LABEL_COLUMNS, rows)
+    kept, unreviewed = evaluate.labelled_rows(eval_data, "final", "shows")
+    assert len(kept) == 2 and unreviewed == 0
+    assert evaluate.second_looks(eval_data, "shows", kept) == 1
+
+
 def test_the_final_check_half_runs_once_per_candidate(tmp_path, capsys):
     eval_data = labelled_set(tmp_path, [("photo", "final")])
     argv = ["--candidate", "rules", "--field", "shows", "--half", "final", "--eval-data", str(eval_data)]
