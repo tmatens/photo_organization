@@ -489,6 +489,13 @@ def embed_once(clip, paths):
     return np.stack([_VECTORS[k] for k in keys])
 
 
+def remember(clip, paths, vectors):
+    """Tell embed_once the numbers for these pictures, so it does not open
+    them. For numbers that were stored on an earlier run."""
+    for path, vector in zip(paths, vectors):
+        _VECTORS[(clip.model["name"], os.path.abspath(str(path)))] = vector
+
+
 def descriptions_from(categories):
     """([description], [label of each description]) from a categories dict.
     A label without its own descriptions falls back to the starting ones."""

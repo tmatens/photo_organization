@@ -530,3 +530,71 @@ The speed is for the last column, the full candidate.
 
 What the models differ in is small beside what the examples add. The next
 gain is more confirmed pictures of the thin labels, not another model.
+
+### Step 4, fourth round: a classifier trained on the examples
+
+Tuning half, 851 files, of which 251 are top-ups: pictures of the thin
+labels found by searching the library and confirmed afterwards. They count
+for less in precision, so a label's files together weigh what an even draw
+would have given it. The labels also changed since the last round (posts,
+flyers and paper slips each got a line), so the earlier best candidate was
+measured again on the same files.
+
+The new candidate, `clip_trained.py`, keeps the first model and replaces
+the vote of the nearest examples with one straight-line score per label,
+fitted on every confirmed picture at once. The descriptions keep three
+tenths of the answer. Each tuning picture is scored by a fit that left it
+out. The confidence it reports is how often answers at least that sure
+were right on the tuning half.
+
+| Candidate | Right | Images/s |
+|---|---|---|
+| Rules, then descriptions and examples averaged (earlier best) | 735 of 851 (86%) | 4.9 |
+| Trained classifier with descriptions | 779 of 851 (92%) | 7.4 |
+
+Share of each label found at 95% precision or better:
+
+| Label | Files | Earlier best | Trained | Clears the step 5 bars |
+|---|---|---|---|---|
+| `photo` | 422 | 96% | 98% | yes |
+| `document` | 61 | 11% | 70% | yes |
+| `thing` | 56 | 61% | 57% | no, close |
+| `screen-other` | 51 | 12% | 35% | no |
+| `interior` | 42 | 86% | 86% | yes |
+| `product` | 33 | 30% | 64% | yes |
+| `receipt` | 32 | 44% | 66% | yes |
+| `text-thread` | 31 | 48% | 94% | yes |
+| `car` | 27 | 100% | 100% | yes |
+| `drawing` | 24 | 92% | 96% | yes |
+| `meme-or-graphic` | 16 | 44% | 69% | yes, on few files |
+| `cart` | 4 | none | none | no |
+| `ticket` | 4 | none | none | no |
+
+What was tried and what it showed:
+
+- **The rules are left out.** In front of the trained classifier they
+  changed a handful of files, for the worse as often as the better, and
+  reading each file's facts is what held the earlier candidate under 5
+  images a second.
+- **No other model, and no other view of the picture.** A second model
+  under the same classifier scored the same and ran slower. The model sees
+  the middle square of a picture; showing it the whole picture instead,
+  padded or squashed, or the top and bottom of a tall screen as well, was
+  worse for the labels that are screens of text and no better overall.
+- **Merging labels did not help.** Folding `ticket`, `cart` or `receipt`
+  into a neighbour gained nothing measurable.
+- **Where a flyer belongs decided `document`.** 25 more flyers and
+  invitations were found in the library and each way of labelling them was
+  measured. A classifier never shown one calls a paper flyer a document
+  and an on-screen flyer a screen. With every flyer a document, `document`
+  stayed near 20%; split by paper or screen it is 70%.
+- **`screen-other` is a catch-all and stays under the bar.** `thing` sits
+  at the bar and moves across it with small changes. `cart` and `ticket`
+  have 4 files each, too few to measure.
+
+Two cautions. The settings (how hard the fit is shrunk, the descriptions'
+part) and the confidence table were all chosen on this half, so these
+numbers flatter the candidate. And at these sizes one file moves a thin
+label by several points: nearby settings put between 6 and 10 labels over
+the bar on the same files. The final-check half, run once,
+is the honest number.
