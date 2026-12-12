@@ -197,15 +197,26 @@ def load_candidate(spec, field):
     return candidate
 
 
+LOOKED_AT = ("yes", "second")
+
+
+def second_looks(eval_data, field, rows):
+    """How many of these rows carry a second look, not the owner's own."""
+    second = {r["id"] for r in common.read_csv(common.field_file(eval_data, field, "labels.csv"))
+              if r.get("reviewed") == "second"}
+    return sum(1 for r in rows if r["id"] in second)
+
+
 def labelled_rows(eval_data, half, field):
     """The sampled files of one half that a person has given a label for
     one field, each with its path on disk and that label. Unreviewed files are left out and
     counted, never treated as if the first guess were right."""
-    # In the final-check half only labels a person looked at count; a guess
-    # accepted unseen is not an answer key.
+    # In the final-check half only labels that were looked at count, by the
+    # owner or in a second look for the owner; a guess accepted unseen is not
+    # an answer key.
     confirmed = {r["id"]: r["confirmed_label"] for r in
                  common.read_csv(common.field_file(eval_data, field, "labels.csv"))
-                 if r.get("confirmed_label") and (half == "tuning" or r.get("reviewed") == "yes")}
+                 if r.get("confirmed_label") and (half == "tuning" or r.get("reviewed") in LOOKED_AT)}
     rows, unreviewed = [], 0
     for row in common.load_sample(eval_data):
         if row["half"] != half:
@@ -281,6 +292,9 @@ def parse_args(argv=None):
                    help="pip packages this candidate needs beyond Pillow, to measure their size.")
     p.add_argument("--model-files", nargs="*", default=[],
                    help="Model files this candidate downloads, to measure their size.")
+    p.add_argument("--leave-out-unlabelled", action="store_true",
+                   help="run the final-check half although some of its files have no label yet; "
+                        "the summary records how many were left out")
     p.add_argument("--eval-data", default=str(common.DEFAULT_EVAL_DATA))
     return p.parse_args(argv)
 
@@ -308,8 +322,9 @@ def main(argv=None):
         sys.exit("No confirmed labels for the %s half yet. Run review.py first." % args.half)
     if unreviewed:
         print("Note: %d files in this half have no confirmed label and are left out." % unreviewed)
-        if args.half == "final":
-            sys.exit("Every file in the final-check half must be reviewed before it is used.")
+        if args.half == "final" and not args.leave_out_unlabelled:
+            sys.exit("Every file in the final-check half must be reviewed before it is used. "
+                     "--leave-out-unlabelled runs without them and records how many.")
 
     totals, summary, mistakes = evaluate(candidate, rows, args.half,
                                          packages=args.packages, model_files=args.model_files)
@@ -317,8 +332,12 @@ def main(argv=None):
                      TOTALS_COLUMNS, totals)
     common.write_csv(common.inside(args.eval_data, "results", args.field, stem + "_mistakes.csv"),
                      MISTAKE_COLUMNS, mistakes)
+    summary["left_out_unlabelled"] = unreviewed
+    summary["second_look"] = second_looks(args.eval_data, args.field, rows)
     summary_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print_report(totals, summary)
+    if summary["second_look"]:
+        print("  %d of the labels come from a second look, not the owner's own." % summary["second_look"])
     print("Totals, summary and mistakes are in %s" % summary_file.parent)
 
 
