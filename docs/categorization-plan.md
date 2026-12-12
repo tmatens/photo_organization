@@ -365,7 +365,51 @@ Filled in as candidates are measured. Final-check half only; totals only.
 
 | Candidate | Label | Precision | Recall | Threshold | Images/s (CPU) | Extra install |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| Trained classifier | `photo` | 97% | 99% | 0.00 | 7.6 | model download 608 MB |
+| | `receipt` | 100% | 85% | 0.70 | | |
+| | `car` | 100% | 84% | 0.99 | | |
+| | `meme-or-graphic` | 96% | 69% | 0.00 | | |
+| | `thing` | 100% | 57% | 0.95 | | |
+| | `product` | 100% | 48% | 0.99 | | |
+| | `cart` | 100% | 25% | 0.00 | | |
+| | `interior` | 94% | 93% | 0.95 | | |
+| | `screen-other` | 77% | 26% | 0.99 | | |
+| | `text-thread` | 67% | 85% | any | | |
+| | `document` | 64% | 78% | 0.90 | | |
+| | `drawing` | 48% | 100% | any | | |
+| | `ticket`, `music-app` | never given | 0% | | | |
+
+The trained classifier of the fourth round, run once: 828 files, 747
+right (90%). 240 of the files are top-ups. 507 of the labels come from a
+second look and 321 from the owner; 12 files had no label and were left
+out. One label that the owner keeps private is measured but left out.
+
+**Clears the step 5 bars: `photo`, `receipt`, `car`, `meme-or-graphic`.**
+Four labels, not the ten the tuning half suggested.
+
+- **The misses are on precision, not on finding.** `drawing` found all 20
+  of its files, `interior` 39 of 42, `text-thread` 22 of 26, `document` 38
+  of 51. What sank them is false alarms: 2 for `drawing`, 1 for
+  `interior`, 6 for `text-thread`, 2 for `document`.
+- **Why two false alarms are too many.** These labels are rare. Their
+  files here are top-ups, found by searching, and together they weigh what
+  an even draw would have held: about one or two files. In the library a
+  rare label needs fewer than one false alarm in several hundred ordinary
+  files to be right 95% of the time, and this half holds about 590
+  ordinary files. It cannot show a rate that low, and the candidate did
+  not reach it where it could be seen.
+- **The tuning half's confidence did not carry over.** There, answers
+  marked 0.95 were right 95% of the time by construction. Here they were
+  not: `text-thread` read 100% precise on the tuning half and 67% on this
+  one. The caution written under the fourth round was the right one.
+- **`thing` and `product` are precise but find too few** (57% and 48%).
+  `screen-other` fails both ways.
+
+What this says for step 5: a model of this kind sorts the common and the
+visually distinct labels, and gets nearly everything right overall, but
+it does not make rare labels safe to move unattended. More examples would
+raise what it finds. They would not prove the false alarm rate; only a
+much larger evenly drawn sample could.
 
 ### Step 2b on the tuning half: what plain rules decide
 
